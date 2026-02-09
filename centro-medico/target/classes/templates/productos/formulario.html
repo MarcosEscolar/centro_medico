@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${paciente.id != null ? 'Editar' : 'Nuevo'} + ' Paciente - Centro Médico'">
+        Formulario Paciente
+    </title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background: #f8f9fa; }
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        .form-card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" th:href="@{/dashboard}">
+                <i class="fas fa-hospital"></i> Centro Médico
+            </a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/dashboard}"><i class="fas fa-home"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/pacientes}"><i class="fas fa-users"></i> Pacientes</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" 
+                           data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle"></i> <span th:text="${usuario.nombre}">Usuario</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <form th:action="@{/logout}" method="post" class="px-3">
+                                    <button type="submit" class="btn btn-danger btn-sm w-100">
+                                        <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h2>
+                <i th:class="${paciente.id != null ? 'fas fa-edit' : 'fas fa-plus'}"></i>
+                <span th:text="${paciente.id != null ? 'Editar' : 'Nuevo'} + ' Paciente'">
+                    Formulario Paciente
+                </span>
+            </h2>
+            <p class="mb-0">Complete los datos del paciente</p>
+        </div>
+
+        <!-- Form -->
+        <div class="form-card">
+            <form th:action="${paciente.id != null ? '/pacientes/actualizar/' + paciente.id : '/pacientes/crear'}" 
+                  th:object="${paciente}" 
+                  method="post">
+                
+                <div class="row">
+                    <!-- Nombre -->
+                    <div class="col-md-6 mb-3">
+                        <label for="nombre" class="form-label">
+                            <i class="fas fa-user"></i> Nombre *
+                        </label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="nombre" 
+                               th:field="*{nombre}" 
+                               required
+                               placeholder="Ingrese el nombre">
+                    </div>
+
+                    <!-- Apellidos -->
+                    <div class="col-md-6 mb-3">
+                        <label for="apellidos" class="form-label">
+                            <i class="fas fa-user"></i> Apellidos *
+                        </label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="apellidos" 
+                               th:field="*{apellidos}" 
+                               required
+                               placeholder="Ingrese los apellidos">
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- DNI -->
+                    <div class="col-md-6 mb-3">
+                        <label for="dni" class="form-label">
+                            <i class="fas fa-id-card"></i> DNI *
+                        </label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="dni" 
+                               th:field="*{dni}" 
+                               required
+                               placeholder="12345678A"
+                               pattern="[0-9]{8}[A-Z]"
+                               maxlength="9">
+                        <small class="text-muted">Formato: 12345678A</small>
+                    </div>
+
+                    <!-- Teléfono -->
+                    <div class="col-md-6 mb-3">
+                        <label for="telefono" class="form-label">
+                            <i class="fas fa-phone"></i> Teléfono
+                        </label>
+                        <input type="tel" 
+                               class="form-control" 
+                               id="telefono" 
+                               th:field="*{telefono}" 
+                               placeholder="666000000">
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Fecha de Nacimiento -->
+                    <div class="col-md-6 mb-3">
+                        <label for="fechaNacimiento" class="form-label">
+                            <i class="fas fa-birthday-cake"></i> Fecha de Nacimiento
+                        </label>
+                        <input type="date" 
+                               class="form-control" 
+                               id="fechaNacimiento" 
+                               th:field="*{fechaNacimiento}">
+                    </div>
+
+                    <!-- Médico Asignado -->
+                    <div class="col-md-6 mb-3">
+                        <label for="medico" class="form-label">
+                            <i class="fas fa-user-md"></i> Médico Asignado
+                        </label>
+                        <select class="form-control" id="medico" th:field="*{medico}">
+                            <option value="">Seleccione un médico</option>
+                            <option th:each="medico : ${medicos}" 
+                                    th:value="${medico.id}" 
+                                    th:text="${medico.nombre}"
+                                    th:selected="${paciente.medico != null and paciente.medico.id == medico.id}">
+                                Dr. García
+                            </option>
+                        </select>
+                        <small class="text-muted" sec:authorize="hasRole('MEDICO')">
+                            Como médico, los pacientes se asignarán automáticamente a usted
+                        </small>
+                    </div>
+                </div>
+
+                <!-- Historial -->
+                <div class="mb-3">
+                    <label for="historial" class="form-label">
+                        <i class="fas fa-notes-medical"></i> Historial Médico
+                    </label>
+                    <textarea class="form-control" 
+                              id="historial" 
+                              th:field="*{historial}" 
+                              rows="5"
+                              placeholder="Ingrese el historial médico del paciente"></textarea>
+                </div>
+
+                <!-- Activo -->
+                <div class="mb-3 form-check">
+                    <input type="checkbox" 
+                           class="form-check-input" 
+                           id="activo" 
+                           th:field="*{activo}">
+                    <label class="form-check-label" for="activo">
+                        <i class="fas fa-toggle-on"></i> Paciente Activo
+                    </label>
+                </div>
+
+                <!-- Buttons -->
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i>
+                        <span th:text="${paciente.id != null ? 'Actualizar' : 'Crear'} + ' Paciente'">
+                            Guardar
+                        </span>
+                    </button>
+                    <a th:href="@{/pacientes}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

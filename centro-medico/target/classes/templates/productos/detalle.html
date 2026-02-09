@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle Paciente - Centro Médico</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background: #f8f9fa; }
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        .detail-card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .info-row {
+            padding: 15px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .info-row:last-child { border-bottom: none; }
+        .info-label {
+            font-weight: 600;
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+        .info-value {
+            font-size: 1.1rem;
+            color: #212529;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" th:href="@{/dashboard}">
+                <i class="fas fa-hospital"></i> Centro Médico
+            </a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/dashboard}"><i class="fas fa-home"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/pacientes}"><i class="fas fa-users"></i> Pacientes</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" 
+                           data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle"></i> <span th:text="${usuario.nombre}">Usuario</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <form th:action="@{/logout}" method="post" class="px-3">
+                                    <button type="submit" class="btn btn-danger btn-sm w-100">
+                                        <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h2>
+                <i class="fas fa-user-injured"></i> 
+                Detalle del Paciente
+            </h2>
+            <p class="mb-0" th:text="${paciente.nombreCompleto}">Nombre del Paciente</p>
+        </div>
+
+        <!-- Actions -->
+        <div class="mb-3">
+            <a th:href="@{/pacientes}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Volver
+            </a>
+            <a sec:authorize="hasAnyRole('ADMIN', 'MEDICO')"
+               th:href="@{/pacientes/editar/{id}(id=${paciente.id})}" 
+               class="btn btn-warning">
+                <i class="fas fa-edit"></i> Editar
+            </a>
+        </div>
+
+        <!-- Patient Details -->
+        <div class="detail-card">
+            <h4 class="mb-4"><i class="fas fa-id-card"></i> Información Personal</h4>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-hashtag"></i> ID
+                        </div>
+                        <div class="info-value" th:text="${paciente.id}">1</div>
+                    </div>
+                    
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-user"></i> Nombre
+                        </div>
+                        <div class="info-value" th:text="${paciente.nombre}">Nombre</div>
+                    </div>
+                    
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-user"></i> Apellidos
+                        </div>
+                        <div class="info-value" th:text="${paciente.apellidos}">Apellidos</div>
+                    </div>
+                    
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-id-card"></i> DNI
+                        </div>
+                        <div class="info-value" th:text="${paciente.dni}">12345678A</div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-phone"></i> Teléfono
+                        </div>
+                        <div class="info-value" th:text="${paciente.telefono ?: 'No especificado'}">666000000</div>
+                    </div>
+                    
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-birthday-cake"></i> Fecha de Nacimiento
+                        </div>
+                        <div class="info-value" 
+                             th:text="${paciente.fechaNacimiento != null ? #temporals.format(paciente.fechaNacimiento, 'dd/MM/yyyy') : 'No especificada'}">
+                            01/01/1990
+                        </div>
+                    </div>
+                    
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-calendar"></i> Edad
+                        </div>
+                        <div class="info-value" 
+                             th:text="${paciente.edad != null ? paciente.edad + ' años' : 'No calculable'}">
+                            30 años
+                        </div>
+                    </div>
+                    
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-toggle-on"></i> Estado
+                        </div>
+                        <div class="info-value">
+                            <span th:if="${paciente.activo}" class="badge bg-success">
+                                <i class="fas fa-check"></i> Activo
+                            </span>
+                            <span th:unless="${paciente.activo}" class="badge bg-danger">
+                                <i class="fas fa-times"></i> Inactivo
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Medical Info -->
+        <div class="detail-card">
+            <h4 class="mb-4"><i class="fas fa-stethoscope"></i> Información Médica</h4>
+            
+            <div class="info-row">
+                <div class="info-label">
+                    <i class="fas fa-user-md"></i> Médico Asignado
+                </div>
+                <div class="info-value" th:text="${paciente.nombreMedico}">Dr. García</div>
+            </div>
+            
+            <div class="info-row">
+                <div class="info-label">
+                    <i class="fas fa-notes-medical"></i> Historial Médico
+                </div>
+                <div class="info-value">
+                    <p th:if="${paciente.historial != null and !paciente.historial.isEmpty()}" 
+                       th:text="${paciente.historial}" 
+                       style="white-space: pre-line;">
+                        Historial médico del paciente
+                    </p>
+                    <p th:if="${paciente.historial == null or paciente.historial.isEmpty()}" 
+                       class="text-muted">
+                        Sin historial médico registrado
+                    </p>
+                </div>
+            </div>
+            
+            <div class="info-row">
+                <div class="info-label">
+                    <i class="fas fa-clock"></i> Fecha de Registro
+                </div>
+                <div class="info-value" 
+                     th:text="${#temporals.format(paciente.fechaCreacion, 'dd/MM/yyyy HH:mm')}">
+                    01/01/2024 10:00
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
